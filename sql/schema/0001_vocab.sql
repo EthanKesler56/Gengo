@@ -1,5 +1,5 @@
 -- +goose Up 
-CREATE TABLE vocabulary(id TEXT primary key, word TEXT NOT NULL UNIQUE, kana_reading TEXT, english_reading TEXT, date_added TIMESTAMP, date_modified TIMESTAMP);
+CREATE TABLE vocabulary(id UUID primary key, word TEXT NOT NULL UNIQUE, kana_reading TEXT, english_reading TEXT, date_added TIMESTAMP, date_modified TIMESTAMP);
 
 
 

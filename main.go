@@ -1,7 +1,10 @@
 package main
 
 import (
+	"database/sql"
+	"log"
 	"net/http"
+	"os"
 
 	_ "github.com/lib/pq"
 	"main.go/internal/database"
@@ -14,20 +17,21 @@ type apiConfig struct {
 
 func main() {
 
-	/*
-		dbURL := os.Getenv("DB_URL")
-		db, err := sql.Open("postgres", dbURL)
-		if err != nil {
-			log.Fatal("Couldn't connect to database", err)
-		}
-		dbQueries := database.New(db)
-	*/
+	dbURL := os.Getenv("DB_URL")
+	db, err := sql.Open("postgres", dbURL)
+	if err != nil {
+		log.Fatal("Couldn't connect to database", err)
+	}
+	dbQueries := database.New(db)
+
 	const port = "8080"
+	apiCfg := apiConfig{db: dbQueries}
 
 	//Handles incoming requests
 	mux := http.NewServeMux()
 	//Health Check to see if server is ready to receive traffic.
 	mux.HandleFunc("GET /api/health", handlerReadiness)
+	mux.HandleFunc("POST /api/vocab", apiCfg.getVocab)
 
 	srv := &http.Server{
 		Addr:    ":" + port,

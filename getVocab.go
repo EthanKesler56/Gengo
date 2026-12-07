@@ -1,12 +1,14 @@
 package main
 
 import (
+	"database/sql"
 	"encoding/json"
 	"log"
 	"net/http"
 	"time"
 
 	"github.com/google/uuid"
+	"main.go/internal/database"
 )
 
 // structs whose fields will map to the received JSON data for manipulation or vise versa
@@ -23,7 +25,7 @@ type returnvals struct {
 	Error string `json:"error"`
 }
 
-func getVocab(w http.ResponseWriter, r *http.Request) {
+func (cfg *apiConfig) getVocab(w http.ResponseWriter, r *http.Request) {
 
 	// Decoding section to turn the JSON data received in a request and turn it into usable Go code
 
@@ -42,4 +44,21 @@ func getVocab(w http.ResponseWriter, r *http.Request) {
 		w.Write(data)
 		return
 	}
+
+	vocabParams := database.CreateVocabularyWordParams{Word: params.Word, EnglishReading: sql.NullString{String: params.EnglishReading, Valid: true}}
+	dbVocab, err := cfg.db.CreateVocabularyWord(r.Context(), vocabParams)
+	if err != nil {
+		log.Printf("Error adding vocabulary word", err)
+		w.WriteHeader(500)
+	}
+	resp := vocabWord{ID: dbVocab.ID, Word: dbVocab.Word, KanaReading: dbVocab.KanaReading.String, DateAdded: dbVocab.DateAdded.Time, DateModified: dbVocab.DateModified.Time}
+	data, err := json.Marshal(resp)
+	if err != nil {
+		log.Printf("Error marshalling data %v", err)
+		w.WriteHeader(500)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	w.Write(data)
 }

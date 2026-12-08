@@ -3,6 +3,7 @@ package main
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"time"
@@ -44,21 +45,23 @@ func (cfg *apiConfig) getVocab(w http.ResponseWriter, r *http.Request) {
 		w.Write(data)
 		return
 	}
-
-	vocabParams := database.CreateVocabularyWordParams{Word: params.Word, EnglishReading: sql.NullString{String: params.EnglishReading, Valid: true}}
+	log.Printf("HERE %q", params.KanaReading)
+	vocabParams := database.CreateVocabularyWordParams{Word: params.Word, KanaReading: sql.NullString{String: params.KanaReading, Valid: true}, EnglishReading: sql.NullString{String: params.EnglishReading, Valid: true}}
 	dbVocab, err := cfg.db.CreateVocabularyWord(r.Context(), vocabParams)
 	if err != nil {
-		log.Printf("Error adding vocabulary word", err)
+		log.Printf("HERE Error adding vocabulary word %v", err)
 		w.WriteHeader(500)
+		return
 	}
-	resp := vocabWord{ID: dbVocab.ID, Word: dbVocab.Word, KanaReading: dbVocab.KanaReading.String, DateAdded: dbVocab.DateAdded.Time, DateModified: dbVocab.DateModified.Time}
+	resp := vocabWord{ID: dbVocab.ID, Word: dbVocab.Word, KanaReading: dbVocab.KanaReading.String, EnglishReading: dbVocab.EnglishReading.String, DateAdded: dbVocab.DateAdded.Time, DateModified: dbVocab.DateModified.Time}
 	data, err := json.Marshal(resp)
 	if err != nil {
-		log.Printf("Error marshalling data %v", err)
+		log.Printf("Error marshalling data %T", err)
 		w.WriteHeader(500)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(201)
 	w.Write(data)
+	fmt.Println(string(data))
 }

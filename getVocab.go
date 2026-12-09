@@ -1,67 +1,49 @@
+/*
+This is probably going to need to be modified in the future as returning all vocabulary words can yield
+thousands, which is likely going to cause some sort of problem...
+*/
+
 package main
 
 import (
-	"database/sql"
 	"encoding/json"
-	"fmt"
 	"log"
 	"net/http"
-	"time"
-
-	"github.com/google/uuid"
-	"main.go/internal/database"
 )
 
-// structs whose fields will map to the received JSON data for manipulation or vise versa
-type vocabWord struct {
-	ID             uuid.UUID `json:"id"`
-	Word           string    `json:"word"`
-	KanaReading    string    `json:"kana_reading"`
-	EnglishReading string    `json:"english_reading"`
-	DateAdded      time.Time `json:"date_added"`
-	DateModified   time.Time `json:"date_modified"`
-}
-
-type returnvals struct {
-	Error string `json:"error"`
-}
+// getVocab is a method on the apiConfig struct (which is used to store in memory data that needs to be tracked)
 
 func (cfg *apiConfig) getVocab(w http.ResponseWriter, r *http.Request) {
+	//declare a variable that is an empty slice containing the response type, which in this case is the 'vocabWord' struct.
+	allVocab := []vocabWord{}
 
-	// Decoding section to turn the JSON data received in a request and turn it into usable Go code
-
-	decoder := json.NewDecoder(r.Body)
-	params := vocabWord{}
-	vals := returnvals{}
-	err := decoder.Decode(&params)
+	/*
+	   Run sqlc after writing sql logic -> sqlc generates go code to use to retrieve data to pass back and forth to a sql database.
+	   by calling the generated sql method is what allows you to manipulate sql data. such as what is below.
+	*/
+	dbAllVocab, err := cfg.db.GetVocab(r.Context())
 	if err != nil {
-		w.Header().Add("Content-Type", "application/json")
-		w.WriteHeader(400)
-		//marshalling is encoding given data into JSON.
-		data, err := json.Marshal(vals)
-		if err != nil {
-			log.Print(err)
-		}
-		w.Write(data)
-		return
-	}
-	log.Printf("HERE %q", params.KanaReading)
-	vocabParams := database.CreateVocabularyWordParams{Word: params.Word, KanaReading: sql.NullString{String: params.KanaReading, Valid: true}, EnglishReading: sql.NullString{String: params.EnglishReading, Valid: true}}
-	dbVocab, err := cfg.db.CreateVocabularyWord(r.Context(), vocabParams)
-	if err != nil {
-		log.Printf("HERE Error adding vocabulary word %v", err)
+		log.Printf("Error retrieving vocabulary word: %v", err)
 		w.WriteHeader(500)
 		return
 	}
-	resp := vocabWord{ID: dbVocab.ID, Word: dbVocab.Word, KanaReading: dbVocab.KanaReading.String, EnglishReading: dbVocab.EnglishReading.String, DateAdded: dbVocab.DateAdded.Time, DateModified: dbVocab.DateModified.Time}
-	data, err := json.Marshal(resp)
+
+	//to iterate over elements in a slice...: for INDEX,ELEMENT := range SLICE
+	//dbAllVocab returns a slice of type 'Vocabulary'
+	for _, element := range dbAllVocab {
+		allVocab = append(allVocab, vocabWord{ID: element.ID, Word: element.Word, KanaReading: element.KanaReading.String, DateAdded: element.DateAdded.Time, DateModified: element.DateModified.Time})
+
+	}
+	//Marshalling to turn 'AllVocab' (which is a slice containing the queried SQL data) into JSON to send back to the client as a response to it's request.
+	data, err := json.Marshal(allVocab)
 	if err != nil {
-		log.Printf("Error marshalling data %T", err)
+		log.Printf("Error retrieving vocab: %v", err)
 		w.WriteHeader(500)
 		return
 	}
+	//Response
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(201)
+	w.WriteHeader(200)
 	w.Write(data)
-	fmt.Println(string(data))
+
 }

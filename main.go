@@ -31,7 +31,8 @@ func main() {
 	mux := http.NewServeMux()
 	//Health Check to see if server is ready to receive traffic.
 	mux.HandleFunc("GET /api/health", handlerReadiness)
-	mux.HandleFunc("POST /api/vocab", apiCfg.getVocab)
+	mux.HandleFunc("POST /api/vocab", apiCfg.addVocab)
+	mux.HandleFunc("GET  /api/vocab", apiCfg.getVocab)
 
 	srv := &http.Server{
 		Addr:    ":" + port,

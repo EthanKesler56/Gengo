@@ -7,7 +7,34 @@ package database
 
 import (
 	"context"
+	"database/sql"
+
+	"github.com/google/uuid"
 )
+
+const getSingleVocabFromEnglish = `-- name: GetSingleVocabFromEnglish :one
+SELECT id, word,kana_reading,english_reading  FROM vocabulary 
+WHERE ID = $1
+`
+
+type GetSingleVocabFromEnglishRow struct {
+	ID             uuid.UUID
+	Word           string
+	KanaReading    sql.NullString
+	EnglishReading sql.NullString
+}
+
+func (q *Queries) GetSingleVocabFromEnglish(ctx context.Context, id uuid.UUID) (GetSingleVocabFromEnglishRow, error) {
+	row := q.db.QueryRowContext(ctx, getSingleVocabFromEnglish, id)
+	var i GetSingleVocabFromEnglishRow
+	err := row.Scan(
+		&i.ID,
+		&i.Word,
+		&i.KanaReading,
+		&i.EnglishReading,
+	)
+	return i, err
+}
 
 const getVocab = `-- name: GetVocab :many
 SELECT id, word, kana_reading, english_reading, date_added, date_modified FROM vocabulary

@@ -33,6 +33,7 @@ func main() {
 	mux.HandleFunc("GET /api/health", handlerReadiness)
 	mux.HandleFunc("POST /api/vocab", apiCfg.addVocab)
 	mux.HandleFunc("GET  /api/vocab", apiCfg.getVocab)
+	mux.HandleFunc("GET /api/vocab/{ID}", apiCfg.getSingleVocabFromID)
 
 	srv := &http.Server{
 		Addr:    ":" + port,

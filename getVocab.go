@@ -9,6 +9,8 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+
+	"github.com/google/uuid"
 )
 
 // getVocab is a method on the apiConfig struct (which is used to store in memory data that needs to be tracked)
@@ -42,6 +44,39 @@ func (cfg *apiConfig) getVocab(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	//Response
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	w.Write(data)
+
+}
+
+func (cfg *apiConfig) getSingleVocabFromID(w http.ResponseWriter, r *http.Request) {
+
+	urlPath := r.PathValue("ID")
+	log.Println(urlPath)
+	parseUuid, err := uuid.Parse(urlPath)
+	log.Println(parseUuid)
+	if err != nil {
+		http.Error(w, "Invalid ID format", http.StatusBadRequest)
+		return
+	}
+
+	//make the call to turn SQL code into Go code and vice versa.
+	uuidVocab, err := cfg.db.GetSingleVocabFromEnglish(r.Context(), parseUuid)
+	log.Printf("UUIDVocab %v", uuidVocab)
+	if err != nil {
+		log.Printf("error occurred %v", err)
+		http.Error(w, "invalid UUID", http.StatusNotFound)
+		return
+	}
+	vocabID := vocabWord{ID: uuidVocab.ID, Word: uuidVocab.Word, KanaReading: uuidVocab.KanaReading.String,
+		EnglishReading: uuidVocab.EnglishReading.String}
+	data, err := json.Marshal(vocabID)
+	if err != nil {
+		log.Printf("marshal failed %v", err)
+		w.WriteHeader(500)
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(200)
 	w.Write(data)

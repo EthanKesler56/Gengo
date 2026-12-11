@@ -6,6 +6,7 @@ thousands, which is likely going to cause some sort of problem...
 package main
 
 import (
+	"database/sql"
 	"encoding/json"
 	"log"
 	"net/http"
@@ -52,28 +53,69 @@ func (cfg *apiConfig) getVocab(w http.ResponseWriter, r *http.Request) {
 
 func (cfg *apiConfig) getSingleVocabFromID(w http.ResponseWriter, r *http.Request) {
 
+	// Response structs like the one below need to be created so that you can declare what you want to be returned.
+	type IDResponse struct {
+		Word           string `json:"word"`
+		KanaReading    string `json:"kana_reading"`
+		EnglishReading string `json:"english_reading"`
+	}
+
+	//What I want to return: {ID, word, kana_reading, english_reading}
 	urlPath := r.PathValue("ID")
-	log.Println(urlPath)
 	parseUuid, err := uuid.Parse(urlPath)
-	log.Println(parseUuid)
 	if err != nil {
 		http.Error(w, "Invalid ID format", http.StatusBadRequest)
 		return
 	}
 
 	//make the call to turn SQL code into Go code and vice versa.
-	uuidVocab, err := cfg.db.GetSingleVocabFromEnglish(r.Context(), parseUuid)
-	log.Printf("UUIDVocab %v", uuidVocab)
+	uuidVocab, err := cfg.db.GetSingleVocabFromID(r.Context(), parseUuid)
 	if err != nil {
 		log.Printf("error occurred %v", err)
 		http.Error(w, "invalid UUID", http.StatusNotFound)
 		return
 	}
-	vocabID := vocabWord{ID: uuidVocab.ID, Word: uuidVocab.Word, KanaReading: uuidVocab.KanaReading.String,
-		EnglishReading: uuidVocab.EnglishReading.String}
-	data, err := json.Marshal(vocabID)
+	resp := IDResponse{Word: uuidVocab.Word, KanaReading: uuidVocab.KanaReading.String, EnglishReading: uuidVocab.EnglishReading.String}
+	data, err := json.Marshal(resp)
 	if err != nil {
-		log.Printf("marshal failed %v", err)
+		log.Printf("Marshal Failed: %v", err)
+		w.WriteHeader(500)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	w.Write(data)
+
+}
+
+func (cfg *apiConfig) getSingleVocabFromEnglish(w http.ResponseWriter, r *http.Request) {
+	type EnglishResponse struct {
+		Word        string `json:"word"`
+		KanaReading string `json:"kana_reading"`
+	}
+	//urlPath := r.PathValue("word")
+	//query := r.URL.Query()
+	//word := query.Get("english")
+
+	//	if word == "" {
+	//		http.Error(w, "missing word parameter", http.StatusBadRequest)
+	//		return
+	//	}
+
+	//format to strip whitespace, turn to lowercase, etc., etc. but for the sake of learning leaving it unchanged right now to see what happens.
+	englishString := sql.NullString{String: word, Valid: true}
+	englishWord, err := cfg.db.GetSingleVocabFromEnglish(r.Context(), englishString)
+	if err != nil {
+		log.Printf("error occurred %v", err)
+		http.Error(w, "invalid word", http.StatusNotFound)
+		return
+	}
+
+	resp := EnglishResponse{Word: englishWord.Word, KanaReading: englishWord.KanaReading.String}
+
+	data, err := json.Marshal(resp)
+	if err != nil {
+		log.Printf("Marshal Failed: %v", err)
 		w.WriteHeader(500)
 		return
 	}

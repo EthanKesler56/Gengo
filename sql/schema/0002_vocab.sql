@@ -1,0 +1,21 @@
+-- +goose Up 
+
+CREATE TABLE part_of_speech (ID INT PRIMARY KEY,
+ part_of_speech TEXT NOT NULL UNIQUE);
+
+
+
+CREATE TABLE vocabulary (id INT PRIMARY KEY, 
+word TEXT NOT NULL UNIQUE, 
+kana_reading TEXT, 
+english_reading TEXT, 
+part_of_speech_id INT UNIQUE,  
+date_added TIMESTAMP, 
+date_modified TIMESTAMP, 
+CONSTRAINT fk_parts_of_speech FOREIGN KEY (part_of_speech_id) REFERENCES part_of_speech(id)); 
+
+
+-- +goose Down
+--CASCADE tells postgres to remove a table along with any dependent objects it has. 
+DROP TABLE part_of_speech CASCADE; 
+DROP TABLE vocabulary; 

@@ -1,6 +1,4 @@
--- name: GetVocab :many
-SELECT * FROM vocabulary
-ORDER BY date_added ASC; 
+
 
 
 
@@ -12,3 +10,6 @@ WHERE ID = $1;
 -- name: GetSingleVocabFromEnglish :one
 SELECT word,kana_reading FROM vocabulary
 WHERE english_reading = $1;
+
+
+

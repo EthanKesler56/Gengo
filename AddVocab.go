@@ -8,23 +8,23 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/google/uuid"
 	"main.go/internal/database"
 )
 
 // structs whose fields will map to the received JSON data for manipulation or vise versa
 type vocabWord struct {
-	ID             uuid.UUID `json:"id"`
+	ID             int32     `json:"id"`
 	Word           string    `json:"word"`
 	KanaReading    string    `json:"kana_reading"`
 	EnglishReading string    `json:"english_reading"`
+	PartOfSpeechID int       `json:"part_of_speech_id"`
 	DateAdded      time.Time `json:"date_added"`
 	DateModified   time.Time `json:"date_modified"`
 }
 
-type returnvals struct {
-	Error string `json:"error"`
-}
+//type returnvals struct {
+//	Error string `json:"error!"`
+//}
 
 // add vocab becomes a method on the apiConfig struct (which is used to store in memory data that needs to be tracked)
 func (cfg *apiConfig) addVocab(w http.ResponseWriter, r *http.Request) {
@@ -33,36 +33,44 @@ func (cfg *apiConfig) addVocab(w http.ResponseWriter, r *http.Request) {
 
 	decoder := json.NewDecoder(r.Body)
 	params := vocabWord{}
-	vals := returnvals{}
+	//vals := returnvals{}
 	err := decoder.Decode(&params)
 	if err != nil {
 		w.Header().Add("Content-Type", "application/json")
 		w.WriteHeader(400)
 		//marshalling is encoding given data into JSON.
-		data, err := json.Marshal(vals)
+		log.Printf("JSON Decode failed: %v", err)
+		http.Error(w, "invalid JSON request", http.StatusBadRequest)
+
 		if err != nil {
-			log.Print(err)
+			log.Printf("HERE THIS ONE!!!!:%v", err)
+			return
 		}
-		w.Write(data)
+		//	w.Write(data)
 		return
 	}
-	log.Printf("HERE %q", params.KanaReading)
-	vocabParams := database.CreateVocabularyWordParams{Word: params.Word, KanaReading: sql.NullString{String: params.KanaReading, Valid: true}, EnglishReading: sql.NullString{String: params.EnglishReading, Valid: true}}
+
+	vocabParams := database.CreateVocabularyWordParams{ID: params.ID, Word: params.Word, KanaReading: sql.NullString{String: params.KanaReading, Valid: true},
+		EnglishReading: sql.NullString{String: params.EnglishReading, Valid: true}, PartOfSpeechID: sql.NullInt32{Int32: int32(params.PartOfSpeechID), Valid: true}}
 	dbVocab, err := cfg.db.CreateVocabularyWord(r.Context(), vocabParams)
+
 	if err != nil {
-		log.Printf("HERE Error adding vocabulary word %v", err)
+		log.Printf("HERE error adding vocab: %v", err)
 		w.WriteHeader(500)
 		return
 	}
-	resp := vocabWord{ID: dbVocab.ID, Word: dbVocab.Word, KanaReading: dbVocab.KanaReading.String, EnglishReading: dbVocab.EnglishReading.String, DateAdded: dbVocab.DateAdded.Time, DateModified: dbVocab.DateModified.Time}
+
+	resp := vocabWord{ID: dbVocab.ID, Word: dbVocab.Word, KanaReading: dbVocab.KanaReading.String, EnglishReading: dbVocab.KanaReading.String, DateAdded: dbVocab.DateAdded.Time, DateModified: dbVocab.DateModified.Time}
 	data, err := json.Marshal(resp)
 	if err != nil {
 		log.Printf("Error marshalling data %T", err)
 		w.WriteHeader(500)
 		return
 	}
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(201)
 	w.Write(data)
 	fmt.Println(string(data))
+
 }

@@ -1,11 +1,11 @@
 -- +goose Up 
 
-CREATE TABLE part_of_speech (ID INT PRIMARY KEY,
+CREATE TABLE part_of_speech (ID UUID PRIMARY KEY,
  part_of_speech TEXT NOT NULL UNIQUE);
 
 
 
-CREATE TABLE vocabulary (id INT PRIMARY KEY, 
+CREATE TABLE vocabulary (id UUID PRIMARY KEY, 
 word TEXT NOT NULL UNIQUE, 
 kana_reading TEXT, 
 english_reading TEXT, 

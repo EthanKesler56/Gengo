@@ -6,31 +6,19 @@ package database
 
 import (
 	"database/sql"
-
-	"github.com/google/uuid"
 )
 
-type Grammar struct {
-	ID                   uuid.UUID
-	GrammaticalStructure string
-	DateAdded            sql.NullTime
-	DateModified         sql.NullTime
-}
-
-type Kanji struct {
-	ID             uuid.UUID
-	Kanji          string
-	OnYomiReading  sql.NullString
-	KunYomiReading sql.NullString
-	DateAdded      sql.NullTime
-	DateModified   sql.NullTime
+type PartOfSpeech struct {
+	ID           int32
+	PartOfSpeech string
 }
 
 type Vocabulary struct {
-	ID             uuid.UUID
+	ID             int32
 	Word           string
 	KanaReading    sql.NullString
 	EnglishReading sql.NullString
+	PartOfSpeechID sql.NullInt32
 	DateAdded      sql.NullTime
 	DateModified   sql.NullTime
 }

@@ -33,10 +33,15 @@ func main() {
 	//Health Check to see if server is ready to receive traffic.
 	mux.HandleFunc("GET /api/health", handlerReadiness)
 	mux.HandleFunc("POST /api/vocab", apiCfg.addVocab)
-	mux.HandleFunc("GET  /api/vocab", apiCfg.getVocab)
-	//mux.HandleFunc("GET /api/vocab/{ID}", apiCfg.getSingleVocabFromID)
-	mux.HandleFunc("GET /api/vocab", apiCfg.getSingleVocabFromEnglish)
-
+	//mux.HandleFunc("GET  /api/vocab", apiCfg.getVocab)
+	/*
+		url, err := url.Parse(dbURL)
+		if err != nil {
+			log.Fatal(err)
+		}
+		q := url.Query()
+		log.Println("HERE", q.Get("kana_reading"))
+	*/
 	srv := &http.Server{
 		Addr:    ":" + port,
 		Handler: mux,

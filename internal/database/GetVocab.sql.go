@@ -8,8 +8,6 @@ package database
 import (
 	"context"
 	"database/sql"
-
-	"github.com/google/uuid"
 )
 
 const getSingleVocabFromEnglish = `-- name: GetSingleVocabFromEnglish :one
@@ -35,13 +33,13 @@ WHERE ID = $1
 `
 
 type GetSingleVocabFromIDRow struct {
-	ID             uuid.UUID
+	ID             int32
 	Word           string
 	KanaReading    sql.NullString
 	EnglishReading sql.NullString
 }
 
-func (q *Queries) GetSingleVocabFromID(ctx context.Context, id uuid.UUID) (GetSingleVocabFromIDRow, error) {
+func (q *Queries) GetSingleVocabFromID(ctx context.Context, id int32) (GetSingleVocabFromIDRow, error) {
 	row := q.db.QueryRowContext(ctx, getSingleVocabFromID, id)
 	var i GetSingleVocabFromIDRow
 	err := row.Scan(
@@ -54,7 +52,7 @@ func (q *Queries) GetSingleVocabFromID(ctx context.Context, id uuid.UUID) (GetSi
 }
 
 const getVocab = `-- name: GetVocab :many
-SELECT id, word, kana_reading, english_reading, date_added, date_modified FROM vocabulary
+SELECT id, word, kana_reading, english_reading, part_of_speech_id, date_added, date_modified FROM vocabulary
 ORDER BY date_added ASC
 `
 
@@ -72,6 +70,7 @@ func (q *Queries) GetVocab(ctx context.Context) ([]Vocabulary, error) {
 			&i.Word,
 			&i.KanaReading,
 			&i.EnglishReading,
+			&i.PartOfSpeechID,
 			&i.DateAdded,
 			&i.DateModified,
 		); err != nil {

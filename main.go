@@ -31,7 +31,7 @@ func main() {
 	//Handles incoming requests
 	mux := http.NewServeMux()
 	//Health Check to see if server is ready to receive traffic.
-	//mux.HandleFunc("POST /api/partofspeech", apiCfg.AddPartOfSpeech)
+	mux.HandleFunc("POST /api/partofspeech", apiCfg.AddPartOfSpeech)
 	//mux.HandleFunc("GET  /api/vocab", apiCfg.getVocab)
 	/*
 		url, err := url.Parse(dbURL)

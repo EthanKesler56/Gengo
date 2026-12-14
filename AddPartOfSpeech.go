@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"main.go/internal/database"
 )
 
 // Creating Part of Speech struct
@@ -35,6 +36,23 @@ func (cfg *apiConfig) AddPartOfSpeech(w http.ResponseWriter, r *http.Request) {
 		}
 		w.Write(data)
 		return
-
 	}
+	speechParams := database.PartOfSpeech{PartOfSpeech: params.PartOfSpeech}
+	dbSpeech, err := cfg.db.CreatePartOfSpeech(r.Context(), speechParams.PartOfSpeech)
+	if err != nil {
+		log.Printf("Error with speech params %v", err)
+		w.WriteHeader(500)
+		return
+	}
+	resp := PartOfSpeech{ID: dbSpeech.ID, PartOfSpeech: dbSpeech.PartOfSpeech, DateAdded: dbSpeech.DateAdded, DateModified: dbSpeech.DateModified}
+	data, err := json.Marshal(resp)
+	if err != nil {
+		log.Printf("marshal failed: %v", err)
+		w.WriteHeader(500)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	w.Write(data)
+
 }

@@ -8,24 +8,9 @@ package database
 import (
 	"context"
 	"database/sql"
+
+	"github.com/google/uuid"
 )
-
-const getSingleVocabFromEnglish = `-- name: GetSingleVocabFromEnglish :one
-SELECT word,kana_reading FROM vocabulary
-WHERE english_reading = $1
-`
-
-type GetSingleVocabFromEnglishRow struct {
-	Word        string
-	KanaReading sql.NullString
-}
-
-func (q *Queries) GetSingleVocabFromEnglish(ctx context.Context, englishReading sql.NullString) (GetSingleVocabFromEnglishRow, error) {
-	row := q.db.QueryRowContext(ctx, getSingleVocabFromEnglish, englishReading)
-	var i GetSingleVocabFromEnglishRow
-	err := row.Scan(&i.Word, &i.KanaReading)
-	return i, err
-}
 
 const getSingleVocabFromID = `-- name: GetSingleVocabFromID :one
 SELECT id, word,kana_reading,english_reading  FROM vocabulary 
@@ -33,13 +18,13 @@ WHERE ID = $1
 `
 
 type GetSingleVocabFromIDRow struct {
-	ID             int32
+	ID             uuid.UUID
 	Word           string
 	KanaReading    sql.NullString
 	EnglishReading sql.NullString
 }
 
-func (q *Queries) GetSingleVocabFromID(ctx context.Context, id int32) (GetSingleVocabFromIDRow, error) {
+func (q *Queries) GetSingleVocabFromID(ctx context.Context, id uuid.UUID) (GetSingleVocabFromIDRow, error) {
 	row := q.db.QueryRowContext(ctx, getSingleVocabFromID, id)
 	var i GetSingleVocabFromIDRow
 	err := row.Scan(
@@ -49,40 +34,4 @@ func (q *Queries) GetSingleVocabFromID(ctx context.Context, id int32) (GetSingle
 		&i.EnglishReading,
 	)
 	return i, err
-}
-
-const getVocab = `-- name: GetVocab :many
-SELECT id, word, kana_reading, english_reading, part_of_speech_id, date_added, date_modified FROM vocabulary
-ORDER BY date_added ASC
-`
-
-func (q *Queries) GetVocab(ctx context.Context) ([]Vocabulary, error) {
-	rows, err := q.db.QueryContext(ctx, getVocab)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Vocabulary
-	for rows.Next() {
-		var i Vocabulary
-		if err := rows.Scan(
-			&i.ID,
-			&i.Word,
-			&i.KanaReading,
-			&i.EnglishReading,
-			&i.PartOfSpeechID,
-			&i.DateAdded,
-			&i.DateModified,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
 }

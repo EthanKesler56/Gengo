@@ -6,19 +6,54 @@ package database
 
 import (
 	"database/sql"
+	"time"
+
+	"github.com/google/uuid"
 )
 
+type Grammar struct {
+	ID               uuid.UUID
+	GrammarStructure string
+	EnglishMeaning   sql.NullString
+	DateAdded        sql.NullTime
+	DateModified     sql.NullTime
+}
+
+type Kanji struct {
+	ID      uuid.UUID
+	Kanji   string
+	OnYomi  sql.NullString
+	KunYomi sql.NullString
+}
+
 type PartOfSpeech struct {
-	ID           int32
+	ID           uuid.UUID
 	PartOfSpeech string
+	DateAdded    time.Time
+	DateModified time.Time
+}
+
+type VerbConjugation struct {
+	ID                   uuid.UUID
+	DictionaryForm       sql.NullString
+	ますForm               sql.NullString
+	てForm                sql.NullString
+	NegativeForm         sql.NullString
+	PotentialForm        sql.NullString
+	VolitionalForm       sql.NullString
+	CausativeForm        sql.NullString
+	PassiveForm          sql.NullString
+	CausativePassiveForm sql.NullString
+	DateAdded            sql.NullTime
+	DateModified         sql.NullTime
 }
 
 type Vocabulary struct {
-	ID             int32
+	ID             uuid.UUID
 	Word           string
 	KanaReading    sql.NullString
 	EnglishReading sql.NullString
-	PartOfSpeechID sql.NullInt32
-	DateAdded      sql.NullTime
-	DateModified   sql.NullTime
+	PartOfSpeechID uuid.NullUUID
+	DateAdded      time.Time
+	DateModified   time.Time
 }

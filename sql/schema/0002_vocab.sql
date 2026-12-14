@@ -1,7 +1,7 @@
 -- +goose Up 
 
 CREATE TABLE part_of_speech (ID UUID PRIMARY KEY,
- part_of_speech TEXT NOT NULL UNIQUE);
+ part_of_speech TEXT  UNIQUE NOT NULL, date_added TIMESTAMP NOT NULL, date_modified TIMESTAMP NOT NULL);
 
 
 
@@ -9,9 +9,9 @@ CREATE TABLE vocabulary (id UUID PRIMARY KEY,
 word TEXT NOT NULL UNIQUE, 
 kana_reading TEXT, 
 english_reading TEXT, 
-part_of_speech_id INT UNIQUE,  
-date_added TIMESTAMP, 
-date_modified TIMESTAMP, 
+part_of_speech_id UUID UNIQUE,  
+date_added TIMESTAMP NOT NULL, 
+date_modified TIMESTAMP NOT NULL, 
 CONSTRAINT fk_parts_of_speech FOREIGN KEY (part_of_speech_id) REFERENCES part_of_speech(id)); 
 
 

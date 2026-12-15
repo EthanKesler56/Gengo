@@ -5,16 +5,40 @@
 package database
 
 import (
+	"database/sql"
 	"time"
 
 	"github.com/google/uuid"
 )
+
+type Grammar struct {
+	ID                   uuid.UUID
+	GrammaticalStructure string
+	EnglishMeaning       string
+	DateAdded            time.Time
+	DateModified         time.Time
+}
 
 type PartOfSpeech struct {
 	ID           uuid.UUID
 	PartOfSpeech string
 	DateAdded    time.Time
 	DateModified time.Time
+}
+
+type VerbConjugation struct {
+	ID                   uuid.UUID
+	DictionaryForm       sql.NullString
+	ますForm               sql.NullString
+	てForm                sql.NullString
+	NegativeForm         sql.NullString
+	PotentialForm        sql.NullString
+	VolitionalForm       sql.NullString
+	CausativeForm        sql.NullString
+	PassiveForm          sql.NullString
+	CausativePassiveForm sql.NullString
+	DateAdded            sql.NullTime
+	DateModified         sql.NullTime
 }
 
 type Vocabulary struct {

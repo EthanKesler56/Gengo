@@ -11,11 +11,10 @@ import (
 
 const getVocabFromPartOfSpeech = `-- name: GetVocabFromPartOfSpeech :many
 SELECT id, word, kana_reading, english_meaning, part_of_speech, date_added, date_modified FROM vocabulary
-WHERE part_of_speech = $1
 `
 
-func (q *Queries) GetVocabFromPartOfSpeech(ctx context.Context, partOfSpeech string) ([]Vocabulary, error) {
-	rows, err := q.db.QueryContext(ctx, getVocabFromPartOfSpeech, partOfSpeech)
+func (q *Queries) GetVocabFromPartOfSpeech(ctx context.Context) ([]Vocabulary, error) {
+	rows, err := q.db.QueryContext(ctx, getVocabFromPartOfSpeech)
 	if err != nil {
 		return nil, err
 	}

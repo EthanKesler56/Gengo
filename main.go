@@ -34,7 +34,8 @@ func main() {
 	mux.HandleFunc("GET /api/healthz", apiCfg.handlerReadiness)
 	mux.HandleFunc("POST /api/partofspeech", apiCfg.AddPartOfSpeech)
 	mux.HandleFunc("POST  /api/vocab", apiCfg.AddVocabulary)
-	mux.HandleFunc("GET /api/GetVocab/{part_of_speech}", apiCfg.GetAllPartsOfSpeech)
+	//mux.HandleFunc("GET /api/GetAllVocab", apiCfg.GetAllPartsOfSpeech)
+	mux.HandleFunc("POST /api/grammar", apiCfg.AddGrammar)
 
 	srv := &http.Server{
 		Addr:    ":" + port,

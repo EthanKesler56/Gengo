@@ -31,16 +31,11 @@ func main() {
 	//Handles incoming requests
 	mux := http.NewServeMux()
 	//Health Check to see if server is ready to receive traffic.
+	mux.HandleFunc("GET /api/healthz", apiCfg.handlerReadiness)
 	mux.HandleFunc("POST /api/partofspeech", apiCfg.AddPartOfSpeech)
 	mux.HandleFunc("POST  /api/vocab", apiCfg.AddVocabulary)
-	/*
-		url, err := url.Parse(dbURL)
-		if err != nil {
-			log.Fatal(err)
-		}
-		q := url.Query()
-		log.Println("HERE", q.Get("kana_reading"))
-	*/
+	mux.HandleFunc("GET /api/GetVocab/{part_of_speech}", apiCfg.GetAllPartsOfSpeech)
+
 	srv := &http.Server{
 		Addr:    ":" + port,
 		Handler: mux,

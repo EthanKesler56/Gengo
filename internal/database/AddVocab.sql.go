@@ -7,21 +7,19 @@ package database
 
 import (
 	"context"
-
-	"github.com/google/uuid"
 )
 
 const addVocabularyWord = `-- name: AddVocabularyWord :one
-INSERT INTO vocabulary (id, word, kana_reading, english_meaning, part_of_speech_id, date_added, date_modified)
+INSERT INTO vocabulary (id, word, kana_reading, english_meaning, part_of_speech, date_added, date_modified)
 VALUES (gen_random_uuid(), $1, $2, $3,$4, NOW(), NOW())
-RETURNING id, word, kana_reading, english_meaning, part_of_speech_id, date_added, date_modified
+RETURNING id, word, kana_reading, english_meaning, part_of_speech, date_added, date_modified
 `
 
 type AddVocabularyWordParams struct {
 	Word           string
 	KanaReading    string
 	EnglishMeaning string
-	PartOfSpeechID uuid.UUID
+	PartOfSpeech   string
 }
 
 func (q *Queries) AddVocabularyWord(ctx context.Context, arg AddVocabularyWordParams) (Vocabulary, error) {
@@ -29,7 +27,7 @@ func (q *Queries) AddVocabularyWord(ctx context.Context, arg AddVocabularyWordPa
 		arg.Word,
 		arg.KanaReading,
 		arg.EnglishMeaning,
-		arg.PartOfSpeechID,
+		arg.PartOfSpeech,
 	)
 	var i Vocabulary
 	err := row.Scan(
@@ -37,7 +35,7 @@ func (q *Queries) AddVocabularyWord(ctx context.Context, arg AddVocabularyWordPa
 		&i.Word,
 		&i.KanaReading,
 		&i.EnglishMeaning,
-		&i.PartOfSpeechID,
+		&i.PartOfSpeech,
 		&i.DateAdded,
 		&i.DateModified,
 	)

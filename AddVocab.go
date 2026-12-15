@@ -16,6 +16,7 @@ type VocabularyWord struct {
 	Word           string    `json:"word"`
 	KanaReading    string    `json:"kana_reading"`
 	EnglishMeaning string    `json:"english_meaning"`
+	PartOfSpeech   string    `json:"part_of_speech"`
 	PartOfSpeechID uuid.UUID `json:"part_of_speech_id"`
 	DateAdded      time.Time `json:"date_added"`
 	DateModified   time.Time `json:"date_modified"`
@@ -40,11 +41,12 @@ func (cfg *apiConfig) AddVocabulary(w http.ResponseWriter, r *http.Request) {
 		w.Write(data)
 		return
 	}
+
 	//This vocab is what is being sent in a POST request.
 	vocabParams := database.AddVocabularyWordParams{Word: params.Word,
 		KanaReading:    params.KanaReading,
 		EnglishMeaning: params.EnglishMeaning,
-		PartOfSpeechID: params.PartOfSpeechID}
+		PartOfSpeech:   params.PartOfSpeech}
 	//r.context is 'focused' on the context of the actual request itself. If it gets cancelled or a network issue occurs, context will cancel/stop the request.
 	dbVocab, err := cfg.db.AddVocabularyWord(r.Context(), vocabParams)
 	if err != nil {
@@ -52,11 +54,14 @@ func (cfg *apiConfig) AddVocabulary(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(500)
 		return
 	}
-	resp := VocabularyWord{ID: dbVocab.ID, Word: dbVocab.Word, KanaReading: dbVocab.KanaReading,
+	resp := VocabularyWord{ID: dbVocab.ID,
+		Word:           dbVocab.Word,
+		KanaReading:    dbVocab.KanaReading,
 		EnglishMeaning: dbVocab.EnglishMeaning,
-		PartOfSpeechID: dbVocab.PartOfSpeechID,
-		DateAdded:      dbVocab.DateAdded,
-		DateModified:   dbVocab.DateModified}
+		PartOfSpeech:   dbVocab.PartOfSpeech,
+		//PartOfSpeechID: dbVocab.PartOfSpeechID,
+		DateAdded:    dbVocab.DateAdded,
+		DateModified: dbVocab.DateModified}
 
 	data, err := json.Marshal(resp)
 	if err != nil {

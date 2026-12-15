@@ -51,9 +51,9 @@ type VerbConjugation struct {
 type Vocabulary struct {
 	ID             uuid.UUID
 	Word           string
-	KanaReading    sql.NullString
-	EnglishReading sql.NullString
-	PartOfSpeechID uuid.NullUUID
+	KanaReading    string
+	EnglishMeaning string
+	PartOfSpeechID uuid.UUID
 	DateAdded      time.Time
 	DateModified   time.Time
 }

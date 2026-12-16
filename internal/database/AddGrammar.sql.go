@@ -32,3 +32,52 @@ func (q *Queries) AddGrammaticalStructure(ctx context.Context, arg AddGrammatica
 	)
 	return i, err
 }
+
+const addVerbConjugation = `-- name: AddVerbConjugation :one
+INSERT INTO verb_conjugation (id, dictionary_form, polite_form, te_form, negative_form, potential_form, 
+volitional_form, causative_form, passive_form, causative_passive_form, date_added, date_modified)
+VALUES (gen_random_uuid(), $1, $2, $3,$4,$5,$6, $7,$8,$9, NOW(), NOW())
+RETURNING id, dictionary_form, polite_form, te_form, negative_form, potential_form, volitional_form, causative_form, passive_form, causative_passive_form, date_added, date_modified
+`
+
+type AddVerbConjugationParams struct {
+	DictionaryForm       string
+	PoliteForm           string
+	TeForm               string
+	NegativeForm         string
+	PotentialForm        string
+	VolitionalForm       string
+	CausativeForm        string
+	PassiveForm          string
+	CausativePassiveForm string
+}
+
+func (q *Queries) AddVerbConjugation(ctx context.Context, arg AddVerbConjugationParams) (VerbConjugation, error) {
+	row := q.db.QueryRowContext(ctx, addVerbConjugation,
+		arg.DictionaryForm,
+		arg.PoliteForm,
+		arg.TeForm,
+		arg.NegativeForm,
+		arg.PotentialForm,
+		arg.VolitionalForm,
+		arg.CausativeForm,
+		arg.PassiveForm,
+		arg.CausativePassiveForm,
+	)
+	var i VerbConjugation
+	err := row.Scan(
+		&i.ID,
+		&i.DictionaryForm,
+		&i.PoliteForm,
+		&i.TeForm,
+		&i.NegativeForm,
+		&i.PotentialForm,
+		&i.VolitionalForm,
+		&i.CausativeForm,
+		&i.PassiveForm,
+		&i.CausativePassiveForm,
+		&i.DateAdded,
+		&i.DateModified,
+	)
+	return i, err
+}

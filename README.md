@@ -1,1 +1,3 @@
-# Gengo
+# Introduction
+
+This application is help Japanese learners in their studies of vocabulary, Kanji and grammar. It helps keeping track of new words,kanji  or grammatical structure that they’ve learned or might’ve picked up from outside their studies. (keeping track of new words and where to store them is one of the biggest struggles I’ve experienced in my own personal studies!) Additionally, it can help learners by giving them a set of randomized words, grammatical structures or Kanji  to practice making sentences with them and be urged to use new words rather than staying in your comfort zone and sticking with words that you know work together such as what may be seen in a textbook.

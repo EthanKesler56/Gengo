@@ -33,10 +33,11 @@ func main() {
 	//Health Check to see if server is ready to receive traffic.
 	mux.HandleFunc("GET /api/healthz", apiCfg.handlerReadiness)
 	mux.HandleFunc("GET /api/vocab", apiCfg.getSingleVocab)
+	mux.HandleFunc("GET /api/kanji", apiCfg.getKanji)
+	//mux.HandleFunc("GET /api/GetAllVocab", apiCfg.GetAllPartsOfSpeech)
 
 	mux.HandleFunc("POST /api/partofspeech", apiCfg.AddPartOfSpeech)
 	mux.HandleFunc("POST  /api/vocab", apiCfg.AddVocabulary)
-	//mux.HandleFunc("GET /api/GetAllVocab", apiCfg.GetAllPartsOfSpeech)
 	mux.HandleFunc("POST /api/grammar", apiCfg.AddGrammar)
 	mux.HandleFunc("POST /api/verb_conjugation", apiCfg.AddVerbConjugation)
 	mux.HandleFunc("POST /api/kanji", apiCfg.AddKanji)

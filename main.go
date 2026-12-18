@@ -32,6 +32,8 @@ func main() {
 	mux := http.NewServeMux()
 	//Health Check to see if server is ready to receive traffic.
 	mux.HandleFunc("GET /api/healthz", apiCfg.handlerReadiness)
+	mux.HandleFunc("GET /api/vocab", apiCfg.getSingleVocab)
+
 	mux.HandleFunc("POST /api/partofspeech", apiCfg.AddPartOfSpeech)
 	mux.HandleFunc("POST  /api/vocab", apiCfg.AddVocabulary)
 	//mux.HandleFunc("GET /api/GetAllVocab", apiCfg.GetAllPartsOfSpeech)

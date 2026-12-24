@@ -26,14 +26,7 @@ func (cfg *apiConfig) updateVocab(w http.ResponseWriter, r *http.Request) {
 		w.Write(data)
 		return
 	}
-	/*
-		dbSpeech, err := cfg.db.CreatePartOfSpeech(r.Context(), speechParams.PartOfSpeech)
-		if err != nil {
-			log.Printf("Error with speech params %v", err)
-			w.WriteHeader(500)
-			return
-		}
-	*/
+
 	updateVocab := database.UpdateVocabParams{Word: params.Word, EnglishMeaning: params.EnglishMeaning}
 
 	dbUpdate, err := cfg.db.UpdateVocab(r.Context(), updateVocab)
@@ -43,7 +36,7 @@ func (cfg *apiConfig) updateVocab(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp := VocabularyWord{Word: dbUpdate.Word, EnglishMeaning: dbUpdate.EnglishMeaning}
+	resp := VocabularyWord{ID: dbUpdate.ID, Word: dbUpdate.Word, KanaReading: dbUpdate.KanaReading, EnglishMeaning: dbUpdate.EnglishMeaning, DateAdded: dbUpdate.DateAdded, DateModified: dbUpdate.DateModified}
 	data, err := json.Marshal(resp)
 
 	if err != nil {

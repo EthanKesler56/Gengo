@@ -1,4 +1,4 @@
 -- name: UpdateVocab :one 
-UPDATE vocabulary SET kana_reading = $1, date_modified = NOW()
-WHERE word = $2
+UPDATE vocabulary SET word = $1, date_modified = NOW()
+WHERE english_meaning = $2
 RETURNING *; 

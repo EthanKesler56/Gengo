@@ -35,7 +35,7 @@ func main() {
 	mux.HandleFunc("GET /api/vocab", apiCfg.getSingleVocab)
 	mux.HandleFunc("GET /api/kanji", apiCfg.getKanji)
 	//mux.HandleFunc("GET /api/GetAllVocab", apiCfg.GetAllPartsOfSpeech)
-	mux.HandleFunc("PUT /api/updatevocab", apiCfg.updateVocab)
+	mux.HandleFunc("PUT /api/update", apiCfg.updateVocab)
 	mux.HandleFunc("POST /api/partofspeech", apiCfg.AddPartOfSpeech)
 	mux.HandleFunc("POST  /api/vocab", apiCfg.AddVocabulary)
 	mux.HandleFunc("POST /api/grammar", apiCfg.AddGrammar)

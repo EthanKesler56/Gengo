@@ -12,10 +12,10 @@ func (cfg *apiConfig) updateVocab(w http.ResponseWriter, r *http.Request) {
 	type returnvals struct {
 		Error string `json:"error"`
 	}
-	vals := returnvals{Error: "Something went wrong"}
 	decoder := json.NewDecoder(r.Body)
 	params := VocabularyWord{}
 	err := decoder.Decode(&params)
+	vals := returnvals{Error: "Something went wrong"}
 	if err != nil {
 		w.Header().Add("Content-Type", "application/json")
 		w.WriteHeader(400)
@@ -26,21 +26,34 @@ func (cfg *apiConfig) updateVocab(w http.ResponseWriter, r *http.Request) {
 		w.Write(data)
 		return
 	}
-	updateVocabParams := database.UpdateVocabParams{Word: params.Word, KanaReading: params.KanaReading}
-	dbupdateVocab, err := cfg.db.UpdateVocab(r.Context(), updateVocabParams)
+	/*
+		dbSpeech, err := cfg.db.CreatePartOfSpeech(r.Context(), speechParams.PartOfSpeech)
+		if err != nil {
+			log.Printf("Error with speech params %v", err)
+			w.WriteHeader(500)
+			return
+		}
+	*/
+	updateVocab := database.UpdateVocabParams{Word: params.Word, EnglishMeaning: params.EnglishMeaning}
+
+	dbUpdate, err := cfg.db.UpdateVocab(r.Context(), updateVocab)
 	if err != nil {
-		log.Printf("Error with vocab params: %v", err)
+		log.Printf("Error updating vocab %v", err)
 		w.WriteHeader(500)
 		return
 	}
-	resp := VocabularyWord{Word: dbupdateVocab.Word, KanaReading: dbupdateVocab.KanaReading}
+
+	resp := VocabularyWord{Word: dbUpdate.Word, EnglishMeaning: dbUpdate.EnglishMeaning}
 	data, err := json.Marshal(resp)
+
 	if err != nil {
-		log.Printf("marshal failed: %v", err)
+		log.Printf("marshal failed %v", err)
 		w.WriteHeader(500)
 		return
 	}
+
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(201)
+	w.WriteHeader(200)
 	w.Write(data)
+
 }

@@ -10,18 +10,18 @@ import (
 )
 
 const updateVocab = `-- name: UpdateVocab :one
-UPDATE vocabulary SET kana_reading = $1, date_modified = NOW()
-WHERE word = $2
+UPDATE vocabulary SET word = $1, date_modified = NOW()
+WHERE english_meaning = $2
 RETURNING id, word, kana_reading, english_meaning, part_of_speech, date_added, date_modified
 `
 
 type UpdateVocabParams struct {
-	KanaReading string
-	Word        string
+	Word           string
+	EnglishMeaning string
 }
 
 func (q *Queries) UpdateVocab(ctx context.Context, arg UpdateVocabParams) (Vocabulary, error) {
-	row := q.db.QueryRowContext(ctx, updateVocab, arg.KanaReading, arg.Word)
+	row := q.db.QueryRowContext(ctx, updateVocab, arg.Word, arg.EnglishMeaning)
 	var i Vocabulary
 	err := row.Scan(
 		&i.ID,

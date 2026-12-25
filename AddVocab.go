@@ -17,9 +17,9 @@ type VocabularyWord struct {
 	KanaReading    string    `json:"kana_reading"`
 	EnglishMeaning string    `json:"english_meaning"`
 	PartOfSpeech   string    `json:"part_of_speech"`
-	PartOfSpeechID uuid.UUID `json:"part_of_speech_id"`
-	DateAdded      time.Time `json:"date_added"`
-	DateModified   time.Time `json:"date_modified"`
+	//PartOfSpeechID uuid.UUID `json:"part_of_speech_id"`
+	DateAdded    time.Time `json:"date_added"`
+	DateModified time.Time `json:"date_modified"`
 }
 
 func (cfg *apiConfig) AddVocabulary(w http.ResponseWriter, r *http.Request) {

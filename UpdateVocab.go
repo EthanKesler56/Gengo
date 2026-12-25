@@ -2,11 +2,18 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 
 	"main.go/internal/database"
 )
+
+type VocabularyWordResponse struct {
+	Success bool            `json:"success"`
+	Message string          `json:"message,omitempty"`
+	Data    *VocabularyWord `json:"data,omitempty"` // ← Nested vocabulary word!
+}
 
 func (cfg *apiConfig) updateVocab(w http.ResponseWriter, r *http.Request) {
 	type returnvals struct {
@@ -36,7 +43,20 @@ func (cfg *apiConfig) updateVocab(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp := VocabularyWord{ID: dbUpdate.ID, Word: dbUpdate.Word, KanaReading: dbUpdate.KanaReading, EnglishMeaning: dbUpdate.EnglishMeaning, DateAdded: dbUpdate.DateAdded, DateModified: dbUpdate.DateModified}
+	//resp := VocabularyWord{ID: dbUpdate.ID, Word: dbUpdate.Word, KanaReading: dbUpdate.KanaReading, EnglishMeaning: dbUpdate.EnglishMeaning, DateAdded: dbUpdate.DateAdded, DateModified: dbUpdate.DateModified}
+	resp := VocabularyWordResponse{
+		Success: true,
+		Message: fmt.Sprintf("Successfully updated word '%s'", dbUpdate.Word),
+		Data: &VocabularyWord{ // ← Nested struct here
+			ID:             dbUpdate.ID,
+			Word:           dbUpdate.Word,
+			KanaReading:    dbUpdate.KanaReading,
+			EnglishMeaning: dbUpdate.EnglishMeaning,
+			DateAdded:      dbUpdate.DateAdded,
+			DateModified:   dbUpdate.DateModified,
+		},
+	}
+
 	data, err := json.Marshal(resp)
 
 	if err != nil {
